@@ -368,7 +368,7 @@ def _stretched_metric_2d(x, y, stretch, ref_angle):
 
     # Transform [-pi, pi] back to [-pi/2, pi/2]
     theta[theta < -np.pi / 2] += np.pi
-    theta[theta > np.pi / 2] -= np.pi
+    theta[theta > np.pi * 2] -= np.pi
 
     # Compute the matrix of stretching factors for each pair of points
     stretch_mat = 1 + (stretch - 1.) * np.abs(np.sin(alpha - theta))
