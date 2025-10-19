@@ -63,9 +63,8 @@ class CSD(object):
         -------
         RMSE : root mean squared difference
         """
-        csd = self.values(pos_csd)
-        RMSE = np.sqrt(np.mean(np.square(true_csd - csd)))
-        return RMSE
+        """TODO: Implement this function"""
+        pass
 
 class KCSD(CSD):
     """KCSD - The base class for all the KCSD variants.
@@ -598,11 +597,8 @@ class KCSD2D(KCSD):
         ----------
         None
         """
-        src_loc = np.array((self.src_x.ravel(), self.src_y.ravel()))
-        est_loc = np.array((self.estm_x.ravel(), self.estm_y.ravel()))
-        self.src_ele_dists = distance.cdist(src_loc.T, self.ele_pos, 'euclidean')
-        self.src_estm_dists = distance.cdist(src_loc.T, est_loc.T,  'euclidean')
-        self.dist_max = max(np.max(self.src_ele_dists), np.max(self.src_estm_dists)) + self.R
+        """TODO: Implement this function"""
+        pass
 
     def forward_model(self, x, R, h, sigma, src_type):
         """FWD model functions

@@ -786,12 +786,8 @@ class ExponentialKernel(Kernel):
         return min_cutoff
 
     def _evaluate(self, t):
-        tau = self.sigma.rescale(t.units).magnitude
-        if self.invert:
-            t = -t
-        kernel = scipy.stats.expon.pdf(t.magnitude, loc=0, scale=tau)
-        kernel = pq.Quantity(kernel, units=1 / t.units)
-        return kernel
+        """TODO: Implement this function"""
+        pass
 
     def cdf(self, t):
         self._check_time_input(t)

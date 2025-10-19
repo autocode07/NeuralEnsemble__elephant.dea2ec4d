@@ -1104,60 +1104,9 @@ def _signals_t_start_stop(signals, t_start=None, t_stop=None):
 
 
 def _intersection_matrix(spiketrains, spiketrains_y, bin_size, t_start_x,
-                         t_start_y, t_stop_x, t_stop_y, normalization=None):
-    if spiketrains_y is None:
-        spiketrains_y = spiketrains
-
-    # Compute the binned spike train matrices, along both time axes
-    spiketrains_binned = conv.BinnedSpikeTrain(
-        spiketrains, binsize=bin_size,
-        t_start=t_start_x, t_stop=t_stop_x)
-    spiketrains_binned_y = conv.BinnedSpikeTrain(
-        spiketrains_y, binsize=bin_size,
-        t_start=t_start_y, t_stop=t_stop_y)
-
-    # Compute imat by matrix multiplication
-    bsts_x = spiketrains_binned.to_sparse_array()
-    bsts_y = spiketrains_binned_y.to_sparse_array()
-
-    # Compute the number of spikes in each bin, for both time axes
-    # 'A1' property returns self as a flattened ndarray.
-    spikes_per_bin_x = bsts_x.sum(axis=0).A1
-    spikes_per_bin_y = bsts_y.sum(axis=0).A1
-
-    # Compute the intersection matrix imat
-    imat = bsts_x.T.dot(bsts_y).toarray().astype(np.float32)
-    for ii in range(bsts_x.shape[1]):
-        # Normalize the row
-        col_sum = bsts_x[:, ii].sum()
-        if normalization is None or col_sum == 0:
-            norm_coef = 1.
-        elif normalization == 'intersection':
-            norm_coef = np.minimum(
-                spikes_per_bin_x[ii], spikes_per_bin_y)
-        elif normalization == 'mean':
-            # geometric mean
-            norm_coef = np.sqrt(
-                spikes_per_bin_x[ii] * spikes_per_bin_y)
-        elif normalization == 'union':
-            norm_coef = np.array([(bsts_x[:, ii]
-                                   + bsts_y[:, jj]).count_nonzero()
-                                  for jj in range(bsts_y.shape[1])])
-        else:
-            raise ValueError(
-                "Invalid parameter 'norm': {}".format(normalization))
-
-        # If normalization required, for each j such that bsts_y[j] is
-        # identically 0 the code above sets imat[:, j] to identically nan.
-        # Substitute 0s instead.
-        imat[ii, :] = np.divide(imat[ii, :], norm_coef,
-                                out=np.zeros(imat.shape[1],
-                                             dtype=np.float32),
-                                where=norm_coef != 0)
-
-    # Return the intersection matrix and the edges of the bins used for the
-    # x and y axes, respectively.
-    return imat
+    t_start_y, t_stop_x, t_stop_y, normalization=None):
+    """TODO: Implement this function"""
+    pass
 
 
 class ASSET(object):

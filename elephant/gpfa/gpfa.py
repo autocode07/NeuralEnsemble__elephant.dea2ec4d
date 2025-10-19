@@ -57,7 +57,7 @@ import sklearn
 from elephant.gpfa import gpfa_core, gpfa_util
 
 
-class GPFA(sklearn.base.BaseEstimator):
+class GPFA():
     """
     Apply Gaussian process factor analysis (GPFA) to spike train data
 

@@ -43,9 +43,8 @@ class SingleProcess(object):
             `args_iterate`. The `i`-th item of the resulted list corresponds to
             `args_iterate[i]` (the order is preserved).
         """
-        handler = self._update_handler(handler, **kwargs)
-        results = [handler(arg) for arg in args_iterate]
-        return results
+        """TODO: Implement this function"""
+        pass
 
 
 class ProcessPoolExecutor(SingleProcess):

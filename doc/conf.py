@@ -363,5 +363,5 @@ def process_docstring_remove_copyright(app, what, name, obj, options, lines):
 
 
 def setup(app):
-    app.connect('autodoc-process-docstring',
-                process_docstring_remove_copyright)
+    """TODO: Implement this function"""
+    pass

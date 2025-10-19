@@ -1134,19 +1134,13 @@ def _fca_filter(concept, winlen, min_c, min_z, max_c, max_z, min_neu):
     Filter to select concepts with minimum/maximum number of spikes and
     occurrences and first spike in the first bin position
     """
-    intent = tuple(concept.intent)
-    extent = tuple(concept.extent)
-    keep_concepts = \
-        min_z <= len(intent) <= max_z and \
-        min_c <= len(extent) <= max_c and \
-        len(np.unique(np.array(intent) // winlen)) >= min_neu and \
-        min(np.array(intent) % winlen) == 0
-    return keep_concepts
+    """TODO: Implement this function"""
+    pass
 
 
-def pvalue_spectrum(spiketrains, binsize, winlen, dither, n_surr, min_spikes=2,
-                    min_occ=2, max_spikes=None, max_occ=None, min_neu=1,
-                    spectrum='#', surr_method='dither_spikes'):
+def pvalue_spectrum(spiketrains, binsize, winlen, dither, n_surr,
+    min_spikes=2, min_occ=2, max_spikes=None, max_occ=None, min_neu=1,
+    spectrum='#', surr_method='dither_spikes'):
     """
     Compute the p-value spectrum of pattern signatures extracted from
     surrogates of parallel spike trains, under the null hypothesis of
@@ -1227,86 +1221,8 @@ def pvalue_spectrum(spiketrains, binsize, winlen, dither, n_surr, min_spikes=2,
         Signatures whose empirical p-value is 0 are not listed.
 
     """
-    # Initializing variables for parallel computing
-    if HAVE_MPI:  # pragma: no cover
-        comm = MPI.COMM_WORLD  # create MPI communicator
-        rank = comm.Get_rank()  # get rank of current MPI task
-        size = comm.Get_size()  # get tot number of MPI tasks
-    else:
-        rank = 0
-        size = 1
-    # Check on number of surrogates
-    if n_surr <= 0:
-        raise ValueError('n_surr has to be >0')
-    if surr_method not in surr.SURR_METHODS:
-        raise ValueError(
-            'specified surr_method (=%s) not valid' % surr_method)
-
-    len_partition = n_surr // size  # length of each MPI task
-    len_remainder = n_surr % size
-
-    add_remainder = rank < len_remainder
-
-    if max_spikes is None:
-        # if max_spikes not defined, set it to the number of spiketrains times
-        # number of bins per window.
-        max_spikes = len(spiketrains) * winlen
-
-    if spectrum == '#':
-        max_occs = np.empty(shape=(len_partition + add_remainder,
-                                   max_spikes - min_spikes + 1),
-                            dtype=np.uint16)
-    else:  # spectrum == '3d#':
-        max_occs = np.empty(shape=(len_partition + add_remainder,
-                                   max_spikes - min_spikes + 1, winlen),
-                            dtype=np.uint16)
-
-    if surr_method == 'joint_isi_dithering':
-        joint_isi_instances = [surr.JointISI(spiketrain, dither=dither,
-                                             method='window')
-                               for spiketrain in spiketrains]
-    for i in range(len_partition + add_remainder):
-        if surr_method == 'joint_isi_dithering':
-            surrs = [instance.dithering()[0] for
-                     instance in joint_isi_instances]
-        elif surr_method == 'dither_spikes_with_refractory_period':
-            # The initial refractory period is set to the bin size in order to
-            # prevent that spikes fall into the same bin, if the spike trains
-            # are sparse (min(ISI)>bin size).
-            surrs = [surr.dither_spikes(
-                spiketrain, dither=dither, n=1, refractory_period=binsize)[0]
-                     for spiketrain in spiketrains]
-        else:
-            surrs = [surr.surrogates(
-                spiketrain, n=1, surr_method=surr_method,
-                dt=dither)[0] for spiketrain in spiketrains]
-
-        # Find all pattern signatures in the current surrogate data set
-        surr_concepts = concepts_mining(
-            surrs, binsize, winlen, min_spikes=min_spikes,
-            max_spikes=max_spikes, min_occ=min_occ, max_occ=max_occ,
-            min_neu=min_neu, report=spectrum)[0]
-        # The last entry of the signature is the number of times the
-        # signature appeared. This entry is not needed here.
-        surr_concepts = surr_concepts[:, :-1]
-
-        max_occs[i] = _get_max_occ(surr_concepts, min_spikes, max_spikes,
-                                   winlen, spectrum)
-
-    # Collecting results on the first PCU
-    if size != 1:
-        max_occs = comm.gather(max_occs, root=0)
-
-        if rank != 0:  # pragma: no cover
-            return []
-
-        # The gather operator gives a list out. This is rearranged as a 2 resp.
-        # 3 dimensional numpy-array.
-        max_occs = np.vstack(max_occs)
-
-    # Compute the p-value spectrum, and return it
-    return _get_pvalue_spec(max_occs, min_spikes, max_spikes, min_occ,
-                            n_surr, winlen, spectrum)
+    """TODO: Implement this function"""
+    pass
 
 
 def _get_pvalue_spec(max_occs, min_spikes, max_spikes, min_occ, n_surr, winlen,
