@@ -546,15 +546,6 @@ def _jsf_uniform_orderstat_3d(u, n, verbose=False):
     # the first dimension.
     du = np.diff(u, prepend=0, append=1, axis=1)
 
-    # precompute logarithms
-    # ignore warnings about infinities, see inside the loop:
-    # we replace 0 * ln(0) by 1 to get exp(0 * ln(0)) = 0 ** 0 = 1
-    # the remaining infinities correctly evaluate to
-    # exp(ln(0)) = exp(-inf) = 0
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore', RuntimeWarning)
-        log_du = np.log(du)
-
     # prepare arrays for usage inside the loop
     di_scratch = np.empty_like(du, dtype=np.int32)
     log_du_scratch = np.empty_like(log_du)
