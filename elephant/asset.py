@@ -1319,8 +1319,7 @@ class ASSET(object):
         return imat
 
     def probability_matrix_montecarlo(self, n_surrogates, imat=None,
-                                      surrogate_method='dither_spikes',
-                                      surrogate_dt=None):
+        surrogate_method='dither_spikes', surrogate_dt=None):
         """
         Given a list of parallel spike trains, estimate the cumulative
         probability of each entry in their intersection matrix by a Monte Carlo
@@ -1391,58 +1390,63 @@ class ASSET(object):
                                               matrix
 
         """
+        # Get the intersection matrix if not provided
         if imat is None:
-            # Compute the intersection matrix of the original data
             imat = self.intersection_matrix()
-
+    
+        # Set default surrogate_dt if not provided
         if surrogate_dt is None:
             surrogate_dt = self.bin_size * 5
-
-        symmetric = self.is_symmetric()
-
-        # Generate surrogate spike trains as a list surrs
-        # Compute the p-value matrix pmat; pmat[i, j] counts the fraction of
-        # surrogate data whose intersection value at (i, j) is lower than or
-        # equal to that of the original data
-        pmat = np.zeros(imat.shape, dtype=np.int32)
-
-        for surr_id in trange(n_surrogates, desc="pmat_bootstrap",
-                              disable=not self.verbose):
-            if mpi_accelerated and surr_id % size != rank:
-                continue
-            surrogates = [spike_train_surrogates.surrogates(
-                st, n=1,
-                surr_method=surrogate_method,
-                dt=surrogate_dt,
-                decimals=None,
-                edges=True)[0]
-                          for st in self.spiketrains]
-
-            if symmetric:
-                surrogates_y = surrogates
+    
+        # Initialize the count matrix to track how many surrogates have values < imat
+        count_matrix = np.zeros_like(imat, dtype=np.int32)
+    
+        # Generate surrogates and compute their intersection matrices
+        for i in trange(n_surrogates, desc="Monte Carlo surrogates", 
+                        disable=not self.verbose):
+            # Generate surrogate spike trains for x axis
+            if surrogate_method in ['dither_spike_train', 'dither_spikes', 'jitter_spikes']:
+                surr_spiketrains = [
+                    spike_train_surrogates.surrogates(
+                        st, n_surrogates=1, method=surrogate_method, dt=surrogate_dt
+                    )[0] for st in self.spiketrains
+                ]
             else:
-                surrogates_y = [spike_train_surrogates.surrogates(
-                    st, n=1, surr_method=surrogate_method, dt=surrogate_dt,
-                    decimals=None, edges=True)[0]
-                                for st in self.spiketrains_y]
-
-            imat_surr = _intersection_matrix(surrogates, surrogates_y,
-                                             self.bin_size,
-                                             self.t_start_x, self.t_start_y,
-                                             self.t_stop_x, self.t_stop_y)
-
-            pmat += (imat_surr <= (imat - 1))
-
-            del imat_surr
-
-        if mpi_accelerated:
-            pmat = comm.allreduce(pmat, op=MPI.SUM)
-
-        pmat = pmat * 1. / n_surrogates
-
-        if symmetric:
-            np.fill_diagonal(pmat, 0.5)
-
+                surr_spiketrains = [
+                    spike_train_surrogates.surrogates(
+                        st, n_surrogates=1, method=surrogate_method
+                    )[0] for st in self.spiketrains
+                ]
+        
+            # Generate surrogate spike trains for y axis if different from x
+            if self.spiketrains_y is self.spiketrains:
+                surr_spiketrains_y = surr_spiketrains
+            else:
+                if surrogate_method in ['dither_spike_train', 'dither_spikes', 'jitter_spikes']:
+                    surr_spiketrains_y = [
+                        spike_train_surrogates.surrogates(
+                            st, n_surrogates=1, method=surrogate_method, dt=surrogate_dt
+                        )[0] for st in self.spiketrains_y
+                    ]
+                else:
+                    surr_spiketrains_y = [
+                        spike_train_surrogates.surrogates(
+                            st, n_surrogates=1, method=surrogate_method
+                        )[0] for st in self.spiketrains_y
+                    ]
+        
+            # Compute intersection matrix for surrogate data
+            surr_imat = _intersection_matrix(
+                surr_spiketrains, surr_spiketrains_y, self.bin_size,
+                self.t_start_x, self.t_start_y, self.t_stop_x, self.t_stop_y
+            )
+        
+            # Count positions where surrogate matrix is strictly lower than original
+            count_matrix += (surr_imat < imat).astype(np.int32)
+    
+        # Compute probability matrix as fraction of surrogates with lower values
+        pmat = count_matrix.astype(np.float32) / n_surrogates
+    
         return pmat
 
     def probability_matrix_analytical(self, imat=None,
